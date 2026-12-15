@@ -2,6 +2,7 @@ import dns from "dns";
 dns.setDefaultResultOrder("ipv4first");
 
 import path from "path";
+import fs from "fs";
 import http from "http";
 import express from "express";
 import cors from "cors";
@@ -92,29 +93,69 @@ app.use(
   }
 );
 
-// ─── Boot unified Express + Next.js server on port 3000 ────────────
+function resolveFrontendDir(): string | null {
+  const candidates = [
+    path.resolve(process.cwd(), "frontend"),
+    path.resolve(process.cwd(), "..", "frontend"),
+  ];
+  for (const dir of candidates) {
+    if (fs.existsSync(path.join(dir, "package.json"))) {
+      return dir;
+    }
+  }
+  return null;
+}
+
+// ─── Boot unified Express + Next.js server (or API-only fallback) ──
 async function boot() {
   const dev = ENV.NODE_ENV !== "production";
-  const frontendDir = path.resolve(process.cwd(), "frontend");
+  const frontendDir = resolveFrontendDir();
+  const hasFrontendBuild =
+    !!frontendDir && (dev || fs.existsSync(path.join(frontendDir, ".next")));
+
   const httpServer = http.createServer(app);
-  const nextApp = next({
-    dev,
-    dir: frontendDir,
-    httpServer,
-    hostname: "0.0.0.0",
-    port: ENV.PORT,
-  });
-  const nextHandler = nextApp.getRequestHandler();
 
-  await nextApp.prepare();
+  if (frontendDir && hasFrontendBuild) {
+    const nextApp = next({
+      dev,
+      dir: frontendDir,
+      httpServer,
+      hostname: "0.0.0.0",
+      port: ENV.PORT,
+    });
+    const nextHandler = nextApp.getRequestHandler();
 
-  if (typeof (nextApp as unknown as { setupWebSocketHandler?: (s: http.Server) => void }).setupWebSocketHandler === "function") {
-    (nextApp as unknown as { setupWebSocketHandler: (s: http.Server) => void }).setupWebSocketHandler(httpServer);
+    await nextApp.prepare();
+
+    if (
+      typeof (
+        nextApp as unknown as {
+          setupWebSocketHandler?: (s: http.Server) => void;
+        }
+      ).setupWebSocketHandler === "function"
+    ) {
+      (
+        nextApp as unknown as {
+          setupWebSocketHandler: (s: http.Server) => void;
+        }
+      ).setupWebSocketHandler(httpServer);
+    }
+
+    app.all("*", (req, res) => {
+      return nextHandler(req, res);
+    });
+  } else {
+    console.log(
+      "[Boot] Frontend build not found — starting Express API-only server"
+    );
+    app.get("/", (_req, res) => {
+      res.json({
+        status: "ok",
+        service: "docucraft-api",
+        mode: "api-only",
+      });
+    });
   }
-
-  app.all("*", (req, res) => {
-    return nextHandler(req, res);
-  });
 
   httpServer.listen(ENV.PORT, "0.0.0.0", () => {
     console.log(`DocuForge listening at http://0.0.0.0:${ENV.PORT}`);
