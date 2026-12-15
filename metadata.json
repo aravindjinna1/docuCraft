@@ -1,0 +1,8 @@
+{
+  "name": "DocuForge — AI Document Automation",
+  "description": "AI-powered document automation platform with intelligent templates, rich-text editing, DOCX/PDF export, and RAG-based AI document chat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

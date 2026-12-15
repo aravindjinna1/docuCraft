@@ -1,0 +1,409 @@
+@import "tailwindcss";
+
+/* ─── Design Tokens — Botanical Mint & Pure White ─── */
+:root {
+  /* Surfaces */
+  --surface-base:    #F2F7F4;
+  --surface-card:    #FFFFFF;
+  --surface-raised:  #EBF5EF;
+  --surface-hover:   #E2F1E8;
+  --surface-active:  #D6EDE0;
+
+  /* Borders (whisper-soft, used sparingly for inputs & inner hairlines only) */
+  --border-subtle:   rgba(15, 36, 25, 0.06);
+  --border-default:  rgba(15, 36, 25, 0.11);
+  --border-emphasis: rgba(5, 150, 105, 0.28);
+
+  /* Accent — Crisp Emerald */
+  --accent:          #059669;
+  --accent-hover:    #047857;
+  --accent-soft:     #10B981;
+  --accent-dim:      rgba(5, 150, 105, 0.10);
+  --accent-glow:     rgba(16, 185, 129, 0.22);
+
+  /* Status */
+  --success:         #16A34A;
+  --success-dim:     rgba(22, 163, 74, 0.10);
+  --warning:         #D97706;
+  --warning-dim:     rgba(217, 119, 6, 0.10);
+  --error:           #DC2626;
+  --error-dim:       rgba(220, 38, 38, 0.10);
+
+  /* Text */
+  --text-primary:    #0F2419;
+  --text-secondary:  #3D5A4B;
+  --text-muted:      #688275;
+  --text-accent:     #047857;
+
+  /* Elevation & Ambient Shadows (replaces rigid wireframe borders) */
+  --shadow-card:       0 1px 2px rgba(15, 36, 25, 0.03), 0 8px 24px -4px rgba(10, 68, 44, 0.06);
+  --shadow-card-hover: 0 4px 10px rgba(15, 36, 25, 0.04), 0 18px 38px -6px rgba(5, 150, 105, 0.15);
+  --shadow-panel:      0 12px 36px -4px rgba(10, 68, 44, 0.10), 0 2px 8px rgba(15, 36, 25, 0.04);
+  --shadow-paper:      0 16px 42px -6px rgba(10, 68, 44, 0.11), 0 2px 10px rgba(15, 36, 25, 0.04);
+}
+
+/* ─── Base ──────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+body {
+  background: var(--surface-base);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.55;
+}
+
+.font-mono,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Scrollbars ─────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(15, 36, 25, 0.14); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(5, 150, 105, 0.45); }
+
+/* ─── Focus visible ──────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ─── Borderless Elevated View Cards & Transitions ─ */
+@layer components {
+  .view-card {
+    background: var(--surface-card);
+    box-shadow: var(--shadow-card);
+    transition:
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .view-card-interactive {
+    background: var(--surface-card);
+    box-shadow: var(--shadow-card);
+    transition:
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .view-card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .view-card-interactive:active {
+    transform: translateY(0);
+  }
+
+  .icon-frame-emerald {
+    background: linear-gradient(135deg, #ECFDF5 0%, #D5F5E3 100%);
+    transition:
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .group:hover .icon-frame-emerald {
+    transform: scale(1.06);
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 9px 13px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-size: 13.5px;
+    line-height: 1.5;
+    box-shadow: 0 1px 2px rgba(15, 36, 25, 0.03);
+    transition:
+      border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    outline: none;
+  }
+
+  .form-input::placeholder { color: var(--text-muted); }
+
+  .form-input:hover:not(:disabled) {
+    border-color: rgba(5, 150, 105, 0.35);
+  }
+
+  .form-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3.5px var(--accent-dim);
+  }
+
+  .form-input:disabled {
+    opacity: 0.55;
+    background: var(--surface-raised);
+    cursor: not-allowed;
+  }
+}
+
+/* ─── Document preview panel — Clean Daylight Paper ─ */
+.doc-paper {
+  background: #FFFFFF;
+  color: #0F2419;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.8;
+  border-radius: 14px;
+  box-shadow: var(--shadow-paper);
+}
+
+/* ─── Shimmer skeleton ───────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg,
+    #E9F3ED 25%,
+    #DCECE2 50%,
+    #E9F3ED 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.6s infinite ease-in-out;
+  border-radius: 12px;
+}
+
+/* ─── Spin animation ─────────────────────────────── */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spin { animation: spin 0.8s linear infinite; }
+
+/* ─── Fade-in ────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+/* ─── Pulse dot ──────────────────────────────────── */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+.pulse-dot { animation: pulse 1.5s ease infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .view-card,
+  .view-card-interactive,
+  .icon-frame-emerald,
+  .fade-in {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* ─── TipTap Editor Styles ───────────────────────── */
+.rich-text-editor {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #FFFFFF;
+  box-shadow: var(--shadow-card);
+}
+
+.toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toolbar-btn:hover {
+  background: var(--surface-hover);
+}
+
+/* TipTap editor content area */
+.rich-text-editor .ProseMirror {
+  outline: none;
+  min-height: inherit;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #0F2419;
+  padding: 22px 26px;
+}
+
+.rich-text-editor .ProseMirror p {
+  margin-bottom: 8px;
+}
+
+.rich-text-editor .ProseMirror h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0F2419;
+  margin-bottom: 12px;
+  margin-top: 24px;
+}
+
+.rich-text-editor .ProseMirror h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #0F2419;
+  margin-bottom: 8px;
+  margin-top: 20px;
+}
+
+.rich-text-editor .ProseMirror h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0F2419;
+  margin-bottom: 6px;
+  margin-top: 16px;
+}
+
+.rich-text-editor .ProseMirror ul,
+.rich-text-editor .ProseMirror ol {
+  padding-left: 24px;
+  margin-bottom: 8px;
+}
+
+.rich-text-editor .ProseMirror li {
+  margin-bottom: 4px;
+}
+
+.rich-text-editor .ProseMirror blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 16px;
+  margin-left: 0;
+  margin-right: 0;
+  margin-bottom: 8px;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.rich-text-editor .ProseMirror pre {
+  background: #F1F8F4;
+  color: #0F2419;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-x: auto;
+  margin-bottom: 8px;
+}
+
+.rich-text-editor .ProseMirror code {
+  background: #ECFDF5;
+  color: var(--accent-hover);
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.rich-text-editor .ProseMirror pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  border-radius: 0;
+}
+
+.rich-text-editor .ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+
+.rich-text-editor .ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.rich-text-editor .ProseMirror ul[data-type="taskList"] li label {
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.rich-text-editor .ProseMirror ul[data-type="taskList"] li label input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+.rich-text-editor .ProseMirror ul[data-type="taskList"] li div {
+  flex: 1;
+}
+
+.rich-text-editor .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  pointer-events: none;
+  float: left;
+  height: 0;
+}
+
+/* Rendered HTML from TipTap (view mode) */
+.tiptap-rendered h1,
+.tiptap-rendered h2,
+.tiptap-rendered h3 {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #0F2419;
+  margin-top: 1.2em;
+  margin-bottom: 0.5em;
+}
+
+.tiptap-rendered h1 { font-size: 22px; font-weight: 700; }
+.tiptap-rendered h2 { font-size: 18px; font-weight: 600; }
+.tiptap-rendered h3 { font-size: 16px; font-weight: 600; }
+
+.tiptap-rendered p { margin-bottom: 8px; }
+
+.tiptap-rendered ul,
+.tiptap-rendered ol { padding-left: 24px; margin-bottom: 8px; }
+
+.tiptap-rendered li { margin-bottom: 4px; }
+
+.tiptap-rendered blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 16px;
+  margin-left: 0;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.tiptap-rendered pre {
+  background: #F1F8F4;
+  color: #0F2419;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 12px;
+  overflow-x: auto;
+}
+
+.tiptap-rendered code {
+  background: #ECFDF5;
+  color: var(--accent-hover);
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.tiptap-rendered pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}

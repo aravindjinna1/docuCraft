@@ -1,0 +1,22 @@
+{
+  "name": "docuforge",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "tsx backend/src/server.ts",
+    "build": "npm run build --workspace=frontend",
+    "start": "NODE_ENV=production tsx backend/src/server.ts",
+    "lint": "tsc --noEmit -p frontend/tsconfig.json"
+  },
+  "devDependencies": {
+    "tsx": "^4.22.4",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0"
+  }
+}
