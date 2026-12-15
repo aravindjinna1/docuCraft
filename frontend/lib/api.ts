@@ -8,9 +8,7 @@ import type {
   HistoryItemFull,
   // AI Chat types
 } from "@/types";
-import { clearStoredToken, getAuthHeaders } from "@/lib/auth";
-
-const BASE = "";
+import { apiFetch, clearStoredToken, getAuthHeaders } from "@/lib/auth";
 
 export class ApiAuthError extends Error {
   constructor(message = "Login required") {
@@ -29,16 +27,12 @@ async function request<T>(
   path: string,
   options: RequestOptions = {}
 ): Promise<T> {
-  const controller = new AbortController();
   const timeoutMs = options.timeoutMs ?? 15000;
-
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
-  // Remove custom property before spreading
   const { timeoutMs: _timeout, headers: customHeaders, ...fetchOptions } = options;
 
-  try {
-    const res = await fetch(`${BASE}${path}`, {
+  const res = await apiFetch(
+    path,
+    {
       credentials: "include",
       ...fetchOptions,
       headers: {
@@ -46,33 +40,26 @@ async function request<T>(
         ...getAuthHeaders(),
         ...(customHeaders as Record<string, string> | undefined),
       },
-      signal: controller.signal,
-    });
+    },
+    timeoutMs
+  );
 
-    if (!res.ok) {
-      let errMsg = `HTTP ${res.status}`;
-      try {
-        const body = await res.json();
-        errMsg = (body as any).error ?? errMsg;
-      } catch {
-        // ignore parse failure
-      }
-      if (res.status === 401) {
-        clearStoredToken();
-        throw new ApiAuthError(errMsg);
-      }
-      throw new Error(errMsg);
+  if (!res.ok) {
+    let errMsg = `HTTP ${res.status}`;
+    try {
+      const body = await res.json();
+      errMsg = (body as any).error ?? errMsg;
+    } catch {
+      // ignore parse failure
     }
-
-    return res.json() as Promise<T>;
-  } catch (e) {
-    if (e instanceof DOMException && e.name === "AbortError") {
-      throw new Error(`Request timed out after ${timeoutMs}ms: ${path}`);
+    if (res.status === 401) {
+      clearStoredToken();
+      throw new ApiAuthError(errMsg);
     }
-    throw e;
-  } finally {
-    clearTimeout(timeoutId);
+    throw new Error(errMsg);
   }
+
+  return res.json() as Promise<T>;
 }
 
 // ─── Generate ─────────────────────────────────────────────────────
@@ -119,7 +106,7 @@ async function readSseStream(
   onEvent: (event: Record<string, unknown>) => void,
   signal?: AbortSignal
 ): Promise<void> {
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await apiFetch(path, {
     method: "POST",
     credentials: "include",
     headers: {
@@ -310,7 +297,7 @@ export async function apiDownloadDocx(
   title: string,
   documentType: DocumentType
 ): Promise<Blob> {
-  const res = await fetch(`${BASE}/api/download/docx`, {
+  const res = await apiFetch("/api/download/docx", {
     method: "POST",
     credentials: "include",
     headers: {
@@ -332,7 +319,7 @@ export async function apiDownloadPdf(
   content: string,
   title: string
 ): Promise<{ blob?: Blob; html?: string; filename?: string }> {
-  const res = await fetch(`${BASE}/api/download/pdf`, {
+  const res = await apiFetch("/api/download/pdf", {
     method: "POST",
     credentials: "include",
     headers: {
@@ -505,7 +492,7 @@ export async function apiAiUploadFile(file: File): Promise<AiUploadedFile> {
   const formData = new FormData();
   formData.append("file", file);
 
-  const res = await fetch(`${BASE}/api/ai-chat/upload`, {
+  const res = await apiFetch("/api/ai-chat/upload", {
     method: "POST",
     headers: {
       ...getAuthHeaders(),

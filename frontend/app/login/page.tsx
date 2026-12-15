@@ -3,10 +3,8 @@
 import { useState } from "react";
 import { ArrowRight, LogIn, Mail, Lock } from "lucide-react";
 import Link from "next/link";
-import { setStoredToken } from "@/lib/auth";
+import { apiFetch, setStoredToken } from "@/lib/auth";
 import { BrandLeafLogo } from "@/components/ui/DocTypeIcon";
-
-const BASE = "";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -20,7 +18,7 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      const res = await fetch(`${BASE}/api/auth/login`, {
+      const res = await apiFetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

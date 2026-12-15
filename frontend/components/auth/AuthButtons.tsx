@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 import { LogIn, UserPlus, LogOut } from "lucide-react";
-import { clearStoredToken, getAuthHeaders } from "@/lib/auth";
+import { apiFetch, clearStoredToken, getAuthHeaders } from "@/lib/auth";
 import { useAuth } from "@/components/auth/AuthContext";
-
-const BASE = "";
 
 export function AuthButtons() {
   const { loading, loggedIn, setLoggedOut } = useAuth();
@@ -48,7 +46,7 @@ export function AuthButtons() {
   const onLogout = async () => {
     clearStoredToken();
     setLoggedOut();
-    await fetch(`${BASE}/api/auth/logout`, {
+    await apiFetch("/api/auth/logout", {
       method: "POST",
       headers: getAuthHeaders(),
       credentials: "include",

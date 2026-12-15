@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FilePlus2, Menu, CheckCircle2, WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useMobileSidebarToggle } from "@/components/layout/MobileSidebarToggleContext";
+import { apiFetch } from "@/lib/auth";
 
 const PAGE_META: Record<string, { title: string }> = {
   "/": { title: "Dashboard" },
@@ -25,8 +26,7 @@ export function TopHeader() {
   const meta = PAGE_META[pathname] ?? { title: "DocuCraft" };
 
   useEffect(() => {
-    const API = "";
-    fetch(`${API}/health`, { signal: AbortSignal.timeout(3000) })
+    apiFetch("/health", {}, 3000)
       .then((r) => setApiOk(r.ok))
       .catch(() => setApiOk(false));
   }, []);

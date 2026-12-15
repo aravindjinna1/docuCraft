@@ -3,10 +3,8 @@
 import { useState } from "react";
 import { ArrowRight, UserPlus, Mail, Lock, User } from "lucide-react";
 import Link from "next/link";
-import { setStoredToken } from "@/lib/auth";
+import { apiFetch, setStoredToken } from "@/lib/auth";
 import { BrandLeafLogo } from "@/components/ui/DocTypeIcon";
-
-const BASE = "";
 
 export default function RegisterPage() {
   const [username, setUsername] = useState("");
@@ -21,7 +19,7 @@ export default function RegisterPage() {
     setError(null);
 
     try {
-      const res = await fetch(`${BASE}/api/auth/register`, {
+      const res = await apiFetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
